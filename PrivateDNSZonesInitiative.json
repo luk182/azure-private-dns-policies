@@ -1,0 +1,216 @@
+{
+    "displayName": "Private DNS Zones Auto registration for Private Endpoints",
+    "policyType": "Custom",
+    "description": "Configure private endpoint DNS zone groups for Foundry/Cognitive Services, Azure OpenAI, Cosmos DB for NoSQL and MongoDB, Web Apps, Function Apps, Logic Apps Standard, Blob Storage, Key Vault, AI Search, Service Bus, and Event Hubs.",
+    "metadata": {
+        "version": "1.0.0",
+        "category": "Network"
+    },
+    "parameters": {
+        "privateDnsZoneIdCognitiveServices": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Cognitive Services",
+                "description": "Enter the full resource ID of the privatelink.cognitiveservices.azure.com private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdOpenAI": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Azure OpenAI",
+                "description": "Enter the full resource ID of the privatelink.openai.azure.com private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdCosmosDB": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Cosmos DB",
+                "description": "Enter the full resource ID of the privatelink.documents.azure.com private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdCosmosDBMongo": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Cosmos DB for MongoDB",
+                "description": "Enter the full resource ID of the privatelink.mongo.cosmos.azure.com private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdAppService": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Web Apps, Function Apps, and Logic Apps Standard",
+                "description": "Enter the full resource ID of the privatelink.azurewebsites.net private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdBlobStorage": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Blob Storage",
+                "description": "Enter the full resource ID of the privatelink.blob.core.windows.net private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdKeyVault": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Key Vault",
+                "description": "Enter the full resource ID of the privatelink.vaultcore.azure.net private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdAISearch": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Azure AI Search",
+                "description": "Enter the full resource ID of the privatelink.search.windows.net private DNS zone.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdServiceBus": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Service Bus",
+                "description": "Enter the full resource ID of the privatelink.servicebus.windows.net private DNS zone. The same zone resource ID can also be supplied for Event Hubs.",
+                "assignPermissions": true
+            }
+        },
+        "privateDnsZoneIdEventHub": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Event Hubs",
+                "description": "Enter the full resource ID of the privatelink.servicebus.windows.net private DNS zone. The same zone resource ID can also be supplied for Service Bus.",
+                "assignPermissions": true
+            }
+        },
+        "effect": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Effect",
+                "description": "Enable or disable all private endpoint DNS zone policies."
+            },
+            "allowedValues": [
+                "DeployIfNotExists",
+                "Disabled"
+            ],
+            "defaultValue": "DeployIfNotExists"
+        }
+    },
+    "policyDefinitions": [
+        {
+            "policyDefinitionReferenceId": "FoundryPrivateDnsZones",
+            "policyDefinitionId": "<FOUNDRY_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneIdCognitiveServices": {
+                    "value": "[parameters('privateDnsZoneIdCognitiveServices')]"
+                },
+                "privateDnsZoneIdOpenAI": {
+                    "value": "[parameters('privateDnsZoneIdOpenAI')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "CosmosDBPrivateDnsZones",
+            "policyDefinitionId": "<COSMOSDB_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdCosmosDB')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "CosmosDBMongoPrivateDnsZones",
+            "policyDefinitionId": "<COSMOSDB_MONGO_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdCosmosDBMongo')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "AppServicePrivateDnsZones",
+            "policyDefinitionId": "<APP_SERVICE_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdAppService')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "BlobStoragePrivateDnsZones",
+            "policyDefinitionId": "<BLOB_STORAGE_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdBlobStorage')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "KeyVaultPrivateDnsZones",
+            "policyDefinitionId": "<KEY_VAULT_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdKeyVault')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "AISearchPrivateDnsZones",
+            "policyDefinitionId": "<AI_SEARCH_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdAISearch')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "ServiceBusPrivateDnsZones",
+            "policyDefinitionId": "<SERVICE_BUS_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdServiceBus')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        },
+        {
+            "policyDefinitionReferenceId": "EventHubPrivateDnsZones",
+            "policyDefinitionId": "<EVENT_HUB_POLICY_DEFINITION_RESOURCE_ID>",
+            "parameters": {
+                "privateDnsZoneId": {
+                    "value": "[parameters('privateDnsZoneIdEventHub')]"
+                },
+                "effect": {
+                    "value": "[parameters('effect')]"
+                }
+            }
+        }
+    ]
+}
