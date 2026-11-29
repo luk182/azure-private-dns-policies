@@ -10,7 +10,7 @@ All DNS zone inputs are **full Azure resource IDs**, not zone names. The private
 
 | Policy | Connected resource type | Group ID | Private DNS zone |
 | --- | --- | --- | --- |
-| [Foundry / Azure OpenAI](./FoundryPDNS.json) | `Microsoft.CognitiveServices/accounts` | `account` | `privatelink.cognitiveservices.azure.com` and `privatelink.openai.azure.com` |
+| [Foundry / Azure OpenAI](./FoundryPDNS.json) | `Microsoft.CognitiveServices/accounts` | `account` | `privatelink.cognitiveservices.azure.com`, `privatelink.openai.azure.com`, and optional `privatelink.services.ai.azure.com` |
 | [Cosmos DB for NoSQL](./CosmosDBPDNS.json) | `Microsoft.DocumentDB/databaseAccounts` | `sql` | `privatelink.documents.azure.com` |
 | [Cosmos DB for MongoDB](./CosmosDBMongoPDNS.json) | `Microsoft.DocumentDB/databaseAccounts` | `MongoDB` | `privatelink.mongo.cosmos.azure.com` |
 | [Web Apps, Function Apps, Logic Apps Standard](./AppServicePDNS.json) | `Microsoft.Web/sites` | `sites` | `privatelink.azurewebsites.net` |
@@ -105,6 +105,7 @@ Assign the initiative once; separate assignments of its individual policies are 
 | --- | --- |
 | `privateDnsZoneIdCognitiveServices` | `privatelink.cognitiveservices.azure.com` |
 | `privateDnsZoneIdOpenAI` | `privatelink.openai.azure.com` |
+| `privateDnsZoneIdAIServices` | `privatelink.services.ai.azure.com`; optional, blank by default |
 | `privateDnsZoneIdCosmosDB` | `privatelink.documents.azure.com` |
 | `privateDnsZoneIdCosmosDBMongo` | `privatelink.mongo.cosmos.azure.com` |
 | `privateDnsZoneIdAppService` | `privatelink.azurewebsites.net` |
@@ -124,6 +125,20 @@ For example, a DNS zone ID has this form:
 Service Bus and Event Hubs can use the same DNS zone resource ID. Their separate initiative parameters also allow different zone resources in different environments.
 
 All policies declare **Network Contributor** as their deployment role. Ensure the assignment identity can write private endpoint DNS zone groups and access/join the specified zones, including zones outside the assignment scope. The scripts do not provision or verify those role assignments. Follow your organization's approval and least-privilege processes.
+
+### Upgrade existing Foundry assignments for AI Services DNS
+
+Version 1.1.0 adds `privateDnsZoneIdAIServices` to the Foundry policy and initiative. Its blank default allows existing definitions and assignments to be updated without requiring a new value immediately. **Blank does not register AI Services DNS**; it preserves the previous two-zone behavior.
+
+1. Create or identify the `privatelink.services.ai.azure.com` zone and configure its virtual network links/DNS forwarding.
+2. Rerun onboarding at the same definition scope and with the same initiative name.
+3. Edit each relevant initiative assignment and set `privateDnsZoneIdAIServices` to that zone's full resource ID.
+4. Grant the assignment identity the required access to the new zone.
+5. Refresh compliance and run remediation for existing private endpoints.
+
+The policy adds the zone to the DNS zone group; Azure then manages the A records for the service's private endpoint FQDNs. It does not create a separate, manually maintained A-record resource.
+
+When the new zone ID is supplied, the Foundry policy checks whether an existing group includes it. Remediation updates the `deployedByPolicy` group used by this repository's deployment template, retaining its Cognitive Services and OpenAI configurations. If an endpoint instead has a differently named zone group, add the zone to that existing group manually: the policy does not rename or merge arbitrary groups, and Azure permits only one DNS zone group per private endpoint.
 
 ## 3. Remediate existing private endpoints
 
@@ -175,12 +190,12 @@ Disabled and non-remediable effects are reported and skipped. If none are remedi
 
 ## Current scope and limitations
 
-- **Existing DNS zone groups:** these policies do not specify an `existenceCondition`. Any existing DNS zone group can satisfy the policy, even if it does not contain the requested zone. They primarily populate missing groups; they do not enforce or repair the contents of existing groups.
+- **Existing DNS zone groups:** policies other than Foundry do not specify an `existenceCondition`; any existing group can satisfy them even if the requested zone is absent. Foundry checks for the AI Services zone when its optional ID is supplied, but does not separately verify the other two zones or individual A records. The template targets `deployedByPolicy`; differently named groups require manual updates.
 - **Network setup:** the policies do not create private endpoints, DNS zones, virtual network links, forwarding rules, or disable public access. DNS resolution still depends on your network configuration.
 - **Connections:** matching uses `privateLinkServiceConnections`, not `manualPrivateLinkServiceConnections`.
 - **App Service:** the fixed `sites` group covers supported Web Apps, Function Apps, and Logic Apps Standard production endpoints. Deployment slots and Logic Apps Consumption are outside this pattern. SCM records use the same `privatelink.azurewebsites.net` zone, not a separate SCM zone.
 - **Storage:** the Blob policy targets `blob` only, not `blob_secondary`, `dfs`, file, queue, table, or web endpoints.
-- **Foundry:** the policy configures only the Cognitive Services and OpenAI zones listed above. Additional service-specific zones, such as `privatelink.services.ai.azure.com`, are not configured.
+- **Foundry:** AI Services DNS registration requires a non-empty `privateDnsZoneIdAIServices`. The zone group registers service-advertised private endpoint names; it does not invent arbitrary hostnames or verify network connectivity.
 - **Messaging:** Event Hubs and Service Bus policies configure only `privatelink.servicebus.windows.net`, not additional partitioned DNS zones. Confirm the required zones for your namespace configuration.
 - **Validation:** onboarding preflight checks JSON and initiative parameter bindings. Remediation preflight checks live definitions, assignment relationship, identity presence, and effects. These checks do not prove network connectivity or deployment permissions. Test representative resources and inspect Azure deployment results before broad rollout.
 

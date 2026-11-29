@@ -3,7 +3,7 @@
     "policyType": "Custom",
     "description": "Configure private endpoint DNS zone groups for Foundry/Cognitive Services, Azure OpenAI, Cosmos DB for NoSQL and MongoDB, Web Apps, Function Apps, Logic Apps Standard, Blob Storage, Key Vault, AI Search, Service Bus, and Event Hubs.",
     "metadata": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "category": "Network"
     },
     "parameters": {
@@ -22,6 +22,15 @@
                 "description": "Enter the full resource ID of the privatelink.openai.azure.com private DNS zone.",
                 "assignPermissions": true
             }
+        },
+        "privateDnsZoneIdAIServices": {
+            "type": "String",
+            "metadata": {
+                "displayName": "Private DNS Zone Resource ID for Foundry AI Services",
+                "description": "Enter the full resource ID of the privatelink.services.ai.azure.com private DNS zone. Leave blank to retain the previous two-zone Foundry behavior.",
+                "assignPermissions": true
+            },
+            "defaultValue": ""
         },
         "privateDnsZoneIdCosmosDB": {
             "type": "String",
@@ -110,6 +119,9 @@
                 },
                 "privateDnsZoneIdOpenAI": {
                     "value": "[parameters('privateDnsZoneIdOpenAI')]"
+                },
+                "privateDnsZoneIdAIServices": {
+                    "value": "[parameters('privateDnsZoneIdAIServices')]"
                 },
                 "effect": {
                     "value": "[parameters('effect')]"
